@@ -35,13 +35,13 @@ VM Software - VMware
 
 
 
-![CLIENT01 joined to the domain](screenshots/client01.png)
+![CLIENT01 joined to the domain](phase-1/screenshots/client01.png)
 
 ## Design decisions
 [Organizational unit layout, how access works through groups, username rule, why the script checks before creating. One short paragraph each.]
 
-![Organizational unit tree](screenshots/ou-tree.png)
-![Group chain](screenshots/group-dl.png)
+![Organizational unit tree](phase-1/screenshots/ou-tree.png)
+![Group chain](phase-1/screenshots/group-dl.png)
 
 ## Implementation steps
 
@@ -61,10 +61,10 @@ VM Software - VMware
 ## Testing and results
 [What you tested and what happened: share test, dry runs, second runs, Group Policy Object.]
 
-![Share test](screenshots/haze.png)
-![Share test](screenshots/abrams.png)
-![Script log](screenshots/joiner-log.png)
-![gpresult output](screenshots/gpresult.png)
+![Share test](phase-1/screenshots/haze.png)
+![Share test](phase-1/screenshots/abrams.png)
+![Script log](phase-1/screenshots/joiner-log.png)
+![gpresult output](phase-1/screenshots/gpresult.png)
 
 ## Problems and troubleshooting
 | Symptom | Cause | Fix |
