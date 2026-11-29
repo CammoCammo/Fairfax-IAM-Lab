@@ -39,6 +39,7 @@ Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local
 ![Group chain](screenshots/group-dl.png)
 
 As for our scripts
+
 Joiner:
 First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department
 Second we check if the user exists to avoid an error from creating a duplicated user
