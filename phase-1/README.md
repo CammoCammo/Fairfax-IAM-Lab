@@ -43,10 +43,9 @@ As for our scripts
 Joiner:
 
 First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department
-
 Second we check if the user exists to avoid an error from creating a duplicated user
-
 Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.
+
 
 Mover:
 First check again if the department exists
@@ -57,12 +56,11 @@ Third check if the person is already in the department
 
 Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
 
+
 Leaver:
-First check if the user exists
-
-Second check if the user is already in the Disabled Users OU
-
-Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.
+First check if the user exists\
+Second check if the user is already in the Disabled Users OU\
+Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.\
 
 ## Implementation steps
 
@@ -98,8 +96,12 @@ Successful application of Group Policies.
 ## Problems and troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-
-| [Error or behavior] | [Why] | [What you did] |
+| New-ADUser failed with: The password does not meet the length, complexity, or history requirement of the domain. Rerunning it gave: The specified account already exists. | The temporary password was too weak. AD creates the account first and then fails while setting the password, so a disabled account with no password was left behind. | Reset the password with Set-ADAccountPassword -Reset using a strong password, then Set-ADUser -ChangePasswordAtLogon $true (the reset clears that flag), then Enable-ADAccount. The joiner script must check whether an account exists before creating it. |
+| Enable-ADAccount failed with the same password complexity error. | An account cannot be enabled until it has a valid password. A side effect from the first error. | Fixed the password first, then enabled the account. |
+| New-ADUser failed for seven(a user): The password does not meet the length, complexity, or history requirement of the domain. The 12 accounts before it were created. | The lab password contained the user's name "Seven". -WhatIf does not test passwords, so the dry run passed. | Chose a new lab password containing none of the usernames or first names, restored the snapshot, and reran. 13 accounts were created. |
+| The log said created and added to for every row, even when Add-ADGroupMember failed. | No error handling. Most Active Directory errors do not stop a script on their own.| Put the commands in try and catch with -ErrorAction Stop. A failed row now logs Failed for, the username, and the error text. Checked in a dry run. |
+| haze was in no department group and the script skipped her. | She was created by hand before the script, and the script skips existing accounts. | Added her to GG-Sales manually. The script does not repair existing accounts, so access stays a person's decision. |
+| Mover.ps1: the check for already in the department could never fire. | The new department was compared inside single quotes, so PowerShell compared against literal text. | Compared against $row.newdepartment with no quotes. Confirmed with mina, who was already in HR. |
 
 ## Security considerations
 When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, generally it should be disabled first before being moved out of a group to prevent any possible sign-ins, but it is still a must for their permissions to be revoked. Generally for scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
