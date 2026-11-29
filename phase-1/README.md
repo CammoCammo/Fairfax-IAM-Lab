@@ -21,22 +21,22 @@
 
 ### Domain
 | Property | Detail | 
-|---|---|---|
+|---|---|
 | Company(made up) | Fairfax Industries |
 | Domain name | fairfax.local |
 | NetBIOS name | FAIRFAX |
 | Forest | one forest & one domain |
 | Username rule | Lowercase. Single names stay as they are (haze, ivy). Two-word names are joined with a dot (deadman.danny, lady.geist, mo.krill). A leading "The" is dropped (doorman). Symbols such as & are dropped. |
 
-![CLIENT01 joined to the domain](phase-1/screenshots/client01.png)
+![CLIENT01 joined to the domain](screenshots/client01.png)
 
 ## Design decisions
 The main OU's consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
 
 Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to always avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights that we assign to Domain Local Groups on resources like file shared (read, view folder content, read and execute, write, modify, and full control).
 
-![Organizational unit tree](phase-1/screenshots/ou-tree.png)
-![Group chain](phase-1/screenshots/group-dl.png)
+![Organizational unit tree](screenshots/ou-tree.png)
+![Group chain](screenshots/group-dl.png)
 
 As for our scripts
 Joiner:
@@ -72,14 +72,14 @@ Lastly disable the account, remove them from the Global Groups they are in, then
 
 ## Testing and results
 Was able to successfully apply domain local group permissions to a shared folder and separated haze(different department) from accessing the folder while abrams(in Finance) can access it.
-![Share test](phase-1/screenshots/haze.png)
-![Share test](phase-1/screenshots/abrams.png)
+![Share test](screenshots/haze.png)
+![Share test](screenshots/abrams.png)
 
 The joiner script reading a csv file and adding users to departments and skipping if the user already exists.
-![Script log](phase-1/screenshots/joiner-log.png)
+![Script log](screenshots/joiner-log.png)
 
 Successful application of Group Policies.
-![gpresult output](phase-1/screenshots/gpresult.png)
+![gpresult output](screenshots/gpresult.png)
 
 ## Problems and troubleshooting
 | Symptom | Cause | Fix |
