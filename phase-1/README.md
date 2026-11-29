@@ -40,27 +40,24 @@ Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local
 
 As for our scripts
 
-Joiner:
+Joiner:<br>
 
-First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department
-Second we check if the user exists to avoid an error from creating a duplicated user
-Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.
-
-
-Mover:
-First check again if the department exists
-
-Second check if the person being moved even exists
-
-Third check if the person is already in the department
-
-Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
+- First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department<br>
+- Second we check if the user exists to avoid an error from creating a duplicated user<br>
+- Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.<br>
 
 
-Leaver:
-First check if the user exists\
-Second check if the user is already in the Disabled Users OU\
-Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.\
+Mover:<br>
+- First check again if the department exists<br>
+- Second check if the person being moved even exists<br>
+- Third check if the person is already in the department<br>
+- Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
+
+
+Leaver:<br>
+- First check if the user exists<br>
+- Second check if the user is already in the Disabled Users OU<br>
+- Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.<br>
 
 ## Implementation steps
 
@@ -107,8 +104,10 @@ Successful application of Group Policies.
 When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, generally it should be disabled first before being moved out of a group to prevent any possible sign-ins, but it is still a must for their permissions to be revoked. Generally for scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
 ## Lessons learned and next steps
-- [Lesson 1]
-- [Lesson 2]
-- [Lesson 3]
+- How an Active Directory Domain Services is set up, how a server is promoted to a Domain Controller, and how a client joins the domain
+- What a Forest, Groups, and Organizational units are
+- How to enforce the AGDLP Model
+- Basic Powershell scripting and problem solving logic
+- How the Joiner Mover Leaver cycle works
 
 Next: Phase 2, Microsoft Entra ID.
