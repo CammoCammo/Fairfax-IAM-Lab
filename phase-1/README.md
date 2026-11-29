@@ -41,19 +41,27 @@ Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local
 As for our scripts
 
 Joiner:
+
 First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department
+
 Second we check if the user exists to avoid an error from creating a duplicated user
+
 Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.
 
 Mover:
 First check again if the department exists
+
 Second check if the person being moved even exists
+
 Third check if the person is already in the department
+
 Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
 
 Leaver:
 First check if the user exists
+
 Second check if the user is already in the Disabled Users OU
+
 Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.
 
 ## Implementation steps
@@ -73,13 +81,18 @@ Lastly disable the account, remove them from the Global Groups they are in, then
 
 ## Testing and results
 Was able to successfully apply domain local group permissions to a shared folder and separated haze(different department) from accessing the folder while abrams(in Finance) can access it.
+
 ![Share test](screenshots/haze.png)
 ![Share test](screenshots/abrams.png)
 
+
 The joiner script reading a csv file and adding users to departments and skipping if the user already exists.
+
 ![Script log](screenshots/joiner-log.png)
 
+
 Successful application of Group Policies.
+
 ![gpresult output](screenshots/gpresult.png)
 
 ## Problems and troubleshooting
