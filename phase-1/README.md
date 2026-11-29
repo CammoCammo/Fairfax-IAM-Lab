@@ -1,5 +1,8 @@
 # Phase 1 - Active Directory
 
+## Objective
+Build an Active Direcrtory lab to learn about how it is set up in on-premise enterprise envrionments and how security is applied through it. This project will undergo several phases where I learn different concepts of security and how the systems work.
+
 ## Environment
 
 ### Virtual Machine
@@ -35,6 +38,9 @@ The main OU's consist of Computers, Disabled Users, Groups, and Users. Separated
 
 Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to always avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights(read, view folder content, read and execute, write, modify, and full control) that we assign to Domain Local Groups on resources like file shares.
 
+Example:<br>
+abrams was added to GG-Finance, which was added to DL-FinanceShare-Modify, which has Modify on \\DC01\Finance
+
 ![Organizational unit tree](screenshots/ou-tree.png)
 ![Group chain](screenshots/group-dl.png)
 
@@ -48,7 +54,7 @@ Joiner:<br>
 
 
 Mover:<br>
-- First check again if the department exists<br>
+- First check if the department exists<br>
 - Second check if the person being moved even exists<br>
 - Third check if the person is already in the department<br>
 - Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
@@ -68,10 +74,10 @@ Leaver:<br>
 5. Renaming of Windows 11 to CLIENT01, configuration of static IP and DNS
 6. ping 10.0.0.10 and nslookup fairfax.local succeed from CLIENT01
 7. CLIENT01 joined to the domain
-8. Built the Organizational unit structure (
-9. Group using AGDLP (account, global group, domain local group, permission)
-10. Group Policy Object (GPO) linked and verified with gpresult /r
+8. Built the Organizational unit structure
+9. Apply the AGDLP model on a file share
 11. Joiner, mover, leaver script written and tested
+12. Group Policy Object (GPO) linked and verified with gpresult /r
 
 
 ## Testing and results
@@ -101,13 +107,13 @@ Successful application of Group Policies.
 | Mover.ps1: the check for already in the department could never fire. | The new department was compared inside single quotes, so PowerShell compared against literal text. | Compared against $row.newdepartment with no quotes. Confirmed with mina, who was already in HR. |
 
 ## Security considerations
-When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, generally it should be disabled first before being moved out of a group to prevent any possible sign-ins, but it is still a must for their permissions to be revoked. Generally for scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
+When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, generally it should be disabled first before being removed from its group to prevent new sign-ins, but it is still a must for their permissions to be revoked. Generally for scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
 ## Lessons learned and next steps
 - How an Active Directory Domain Services is set up, how a server is promoted to a Domain Controller, and how a client joins the domain
 - What a Forest, Groups, and Organizational units are
 - How to enforce the AGDLP Model
-- Basic Powershell scripting and problem solving logic
+- Basic PowerShell scripting and problem solving logic
 - How the Joiner Mover Leaver cycle works
 
 Next: Phase 2, Microsoft Entra ID.
