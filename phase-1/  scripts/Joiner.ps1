@@ -1,7 +1,7 @@
 $csvpath ="C:/Scripts/joiners.csv"
 $logpath = "C:/Scripts/provisionlogs.txt"
 $baseou = "OU=Users,OU=Fairfax,DC=fairfax,DC=local"
-$pw = ConvertTo-SecureString "Coral-Lamp-Reign-47!" -AsPlainText -Force
+#pw variable and convertto-securestring just for testing "password" -asplaintext -force
 
 $rows = Import-Csv $csvpath
 
