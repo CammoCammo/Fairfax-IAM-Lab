@@ -44,6 +44,7 @@ Example: `abrams` was added to `GG-Finance`, which was added to `DL-FinanceShare
 ![Group chain](screenshots/group-dl.png)
 
 ### Scripts
+[JML Scripts](./scripts)
 
 **Joiner**
 - First, check if the department exists, so the script can skip and log the row instead of failing.
