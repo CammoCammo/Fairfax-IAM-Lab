@@ -34,7 +34,7 @@ Build an Active Directory lab to learn about how it is set up and how security i
 ![CLIENT01 joined to the domain](screenshots/client01.png)
 
 ## Design decisions
-The main OU's consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
+The main OUs consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
 
 Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights(read, view folder content, read and execute, write, modify, and full control) that we assign to Domain Local Groups on resources like file shares.
 
@@ -48,7 +48,7 @@ As for our scripts
 
 Joiner:<br>
 
-- First check if the department exists, non-existing departments will be skipped and log the row instead of failing<br>
+- First check if the department exists, so the script can skip and log the row instead of failing<br>
 - Second we check if the user exists to avoid an error from creating a duplicated user<br>
 - Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.<br>
 
@@ -59,11 +59,18 @@ Mover:<br>
 - Third check if the person is already in the department<br>
 - Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
 
+- This order ensures that leaving the old group first fails closed, meaning a crash leaves an account with too little access instead of too much.
+
 
 Leaver:<br>
 - First check if the user exists<br>
 - Second check if the user is already in the Disabled Users OU<br>
-- Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU. It is important that we disable the account first to prevent future sign-ins and possible unauthorized access. It is also crucial that moving the user to the Disabled Users OU is the last course of action, the reason for this sequence of events is that the script first checks if an account is already placed in the Disabled Users OU, if the script possibly fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.<br>
+- Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU
+
+- Disabling the account first to prevent future sign-ins and possible unauthorized access
+- Moving the user to the Disabled Users OU is the last action because the script first checks if an account is already placed in the Disabled Users OU
+- If the script fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.<br>
+
 
 ## Implementation steps
 
@@ -91,6 +98,7 @@ The joiner script created 13 accounts and skipped 2 accounts(made prior to the s
 
 ![Script log](screenshots/joiner-log.png)
 
+
 The mover script moved yamato from HR to Finance, and bebop from Sales to IT.
 
 ![Script log](screenshots/mover-log.png)
@@ -115,11 +123,13 @@ Successful application of Group Policies.
 | Mover.ps1: the check for already in the department could never fire. | The new department was compared inside single quotes, so PowerShell compared against literal text. | Compared against $row.newdepartment with no quotes. Confirmed with mina, who was already in HR. |
 
 ## Security considerations
-When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, it should be disabled first before being removed from its group to prevent new sign-ins, but it is still a must for their permissions to be revoked. For scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
+When users move departments, the person leaves the old group and joins the new one, so no old access remains. For user accounts that will leave, it should be disabled first before being removed from its groups to prevent new sign-ins. A script that runs around edge cases needs proper guardrails to prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
 ## Lessons learned
-- -WhatIf never sends the change to the domain controller, so server rules such as password complexity are never checked. Domain controller is what actually compares the password with the policy, my script breaking midway is how I ended up with a half-made account that was just disabled
+- -WhatIf never sends the change to the Domain Controller, the Domain controller is what actually compares the password with the password complexity policy. My script breaking midway is how I ended up with a half-made disabled account 
 - Scripts will skip existing accounts, so a half finished user account made prior to the script will not be fixed. So we have to check these states separately.
-- You can only trust a log if you have the proper exception handling that stops a script.
+- A log is only honest if the script stops on errors, so it never records a success that didn't happen
 - Single quotes keep text literal while double quotes expands variables
-- You have to be wary of making sure that when a script fails, the order of steps leaves too little access to the account instead of too much
+- I ordered steps so that a failure leaves too little access to the account instead of too much
+
+Now we move on to Phase 2 - Microsoft Entra ID
