@@ -1,7 +1,7 @@
 # Phase 1 - Active Directory
 
 ## Objective
-Build an Active Direcrtory lab to learn about how it is set up in on-premise enterprise envrionments and how security is applied through it. This project will undergo several phases where I learn different concepts of security and how the systems work.
+- Build an Active Directory lab to learn about how it is set up and how security is applied through it. 
 
 ## Environment
 
@@ -25,7 +25,7 @@ Build an Active Direcrtory lab to learn about how it is set up in on-premise ent
 ### Domain
 | Property | Detail | 
 |---|---|
-| Company(made up) | Fairfax Industries |
+| Company | Fairfax Industries |
 | Domain name | fairfax.local |
 | NetBIOS name | FAIRFAX |
 | Forest | one forest & one domain |
@@ -48,7 +48,7 @@ As for our scripts
 
 Joiner:<br>
 
-- First check if the department exists, because if we create a user first, we might risk creating a user that doesn't have a department<br>
+- First check if the department exists to skip and log the row instead of failing<br>
 - Second we check if the user exists to avoid an error from creating a duplicated user<br>
 - Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.<br>
 
@@ -76,8 +76,8 @@ Leaver:<br>
 7. CLIENT01 joined to the domain
 8. Built the Organizational unit structure
 9. Apply the AGDLP model on a file share
-11. Joiner, mover, leaver script written and tested
-12. Group Policy Object (GPO) linked and verified with gpresult /r
+10. Joiner, mover, leaver script written and tested
+11. Group Policy Object (GPO) linked and verified with gpresult /r
 
 
 ## Testing and results
@@ -107,13 +107,12 @@ Successful application of Group Policies.
 | Mover.ps1: the check for already in the department could never fire. | The new department was compared inside single quotes, so PowerShell compared against literal text. | Compared against $row.newdepartment with no quotes. Confirmed with mina, who was already in HR. |
 
 ## Security considerations
-When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, generally it should be disabled first before being removed from its group to prevent new sign-ins, but it is still a must for their permissions to be revoked. Generally for scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
+When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, it should be disabled first before being removed from its group to prevent new sign-ins, but it is still a must for their permissions to be revoked. For scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
-## Lessons learned and next steps
-- How an Active Directory Domain Services is set up, how a server is promoted to a Domain Controller, and how a client joins the domain
-- What a Forest, Groups, and Organizational units are
-- How to enforce the AGDLP Model
-- Basic PowerShell scripting and problem solving logic
-- How the Joiner Mover Leaver cycle works
-
-Next: Phase 2, Microsoft Entra ID.
+## Lessons learned
+- A script can break midway because of a weak password and leave a half-made account
+- Using -WhatIf is not enough in testing scripts, it only verifies local Powershell syntax. My script broke midway because of a weak password and left a half-made account.  Domain controller is what actually compares the password with the policy, and that's why I ended up with a half-made account that was just disabled
+- Scripts will skip existing accounts, so a half finished user account made prior to the script will not be fixed. So we have to check these states separately.
+- You can only trust a log if you have the proper exception handling that stops a script.
+- Single quotes turns a variable into a literal string while double quotes expands it
+- You have to be wary of making sure that when a script fails, the order of steps leaves too little access to the account instead of too much
