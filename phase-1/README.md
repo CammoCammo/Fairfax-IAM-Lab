@@ -83,13 +83,21 @@ Leaver:<br>
 ## Testing and results
 Was able to successfully apply domain local group permissions to a shared folder and separated haze(different department) from accessing the folder while abrams(in Finance) can access it.
 
-![Share test](screenshots/haze.png)
-![Share test](screenshots/abrams.png)
+![haze is denied access to the share](screenshots/haze.png)
+![abrams opens the share](screenshots/abrams.png)
 
 
 The joiner script reading a csv file and adding users to departments and skipping if the user already exists.
 
 ![Script log](screenshots/joiner-log.png)
+
+The mover script
+
+![Script log](screenshots/mover-log.png)
+
+The leaver script
+
+![Script log](screenshots/leaver-log.png)
 
 
 Successful application of Group Policies.
