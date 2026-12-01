@@ -57,19 +57,19 @@ Mover:<br>
 - First check if the department exists<br>
 - Second check if the person being moved even exists<br>
 - Third check if the person is already in the department<br>
-- Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group
+- Lastly remove them from their Global Group, then move them to their new respective department and add them to the department's Global Group<br>
 
-- This order ensures that leaving the old group first fails closed, meaning a crash leaves an account with too little access instead of too much.
+- *This order ensures that leaving the old group first fails closed, meaning a crash leaves an account with too little access instead of too much.*
 
 
 Leaver:<br>
 - First check if the user exists<br>
 - Second check if the user is already in the Disabled Users OU<br>
-- Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU
+- Lastly disable the account, remove them from the Global Groups they are in, then move them to the Disabled Users OU<br>
 
-- Disabling the account first to prevent future sign-ins and possible unauthorized access
-- Moving the user to the Disabled Users OU is the last action because the script first checks if an account is already placed in the Disabled Users OU
-- If the script fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.<br>
+- *Disabling the account first to prevent future sign-ins and possible unauthorized access*
+- *Moving the user to the Disabled Users OU is the last action because the script first checks if an account is already placed in the Disabled Users OU*
+- *If the script fails midway, we might leave an account in the Disabled Users OU without any of its permissions stripped, and rerunning the script will always skip the account just because it's already in the OU even while it remains active and hasn't had its permissions removed.*
 
 
 ## Implementation steps
