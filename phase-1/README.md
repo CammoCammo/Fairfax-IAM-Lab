@@ -87,15 +87,15 @@ Was able to successfully apply domain local group permissions to a shared folder
 ![abrams opens the share](screenshots/abrams.png)
 
 
-The joiner script reading a csv file and adding users to departments and skipping if the user already exists. 
+The joiner script created 13 accounts and skipped 2 accounts(made prior to the script). The second run skipped all 15 accounts.
 
 ![Script log](screenshots/joiner-log.png)
 
-The mover script
+The mover script moved yamato from HR to Finance, and bebop from Sales to IT.
 
 ![Script log](screenshots/mover-log.png)
 
-The leaver script
+The leaver script disabled shiv and mo.krill, removed from their groups, and moved them to Disabled Users.
 
 ![Script log](screenshots/leaver-log.png)
 
