@@ -1,7 +1,7 @@
 # Phase 1 - Active Directory
 
 ## Objective
-- Build an Active Directory lab to learn about how it is set up and how security is applied through it. 
+Build an Active Directory lab to learn about how it is set up and how security is applied through it. 
 
 ## Environment
 
@@ -36,7 +36,7 @@
 ## Design decisions
 The main OU's consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
 
-Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to always avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights(read, view folder content, read and execute, write, modify, and full control) that we assign to Domain Local Groups on resources like file shares.
+Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights(read, view folder content, read and execute, write, modify, and full control) that we assign to Domain Local Groups on resources like file shares.
 
 Example:<br>
 abrams was added to GG-Finance, which was added to DL-FinanceShare-Modify, which has Modify on \\DC01\Finance
@@ -48,7 +48,7 @@ As for our scripts
 
 Joiner:<br>
 
-- First check if the department exists to skip and log the row instead of failing<br>
+- First check if the department exists, non-existing departments will be skipped and log the row instead of failing<br>
 - Second we check if the user exists to avoid an error from creating a duplicated user<br>
 - Lastly we create the user and place them in their department, and then assign them to a Global Group. Of course, all the scripts listed here are logged to be able to track where an error could happen and verify whether the intended course of action happened.<br>
 
@@ -87,7 +87,7 @@ Was able to successfully apply domain local group permissions to a shared folder
 ![abrams opens the share](screenshots/abrams.png)
 
 
-The joiner script reading a csv file and adding users to departments and skipping if the user already exists.
+The joiner script reading a csv file and adding users to departments and skipping if the user already exists. 
 
 ![Script log](screenshots/joiner-log.png)
 
@@ -118,9 +118,8 @@ Successful application of Group Policies.
 When users move departments, you have to always consider upholding the principle of least privilege, that is why access is granted through groups. For user accounts that will leave, it should be disabled first before being removed from its group to prevent new sign-ins, but it is still a must for their permissions to be revoked. For scripts that run around edge cases, it is crucial that it has the proper guardrails that prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
 ## Lessons learned
-- A script can break midway because of a weak password and leave a half-made account
-- Using -WhatIf is not enough in testing scripts, it only verifies local Powershell syntax. My script broke midway because of a weak password and left a half-made account.  Domain controller is what actually compares the password with the policy, and that's why I ended up with a half-made account that was just disabled
+- -WhatIf never sends the change to the domain controller, so server rules such as password complexity are never checked. Domain controller is what actually compares the password with the policy, my script breaking midway is how I ended up with a half-made account that was just disabled
 - Scripts will skip existing accounts, so a half finished user account made prior to the script will not be fixed. So we have to check these states separately.
 - You can only trust a log if you have the proper exception handling that stops a script.
-- Single quotes turns a variable into a literal string while double quotes expands it
+- Single quotes keep text literal while double quotes expands variables
 - You have to be wary of making sure that when a script fails, the order of steps leaves too little access to the account instead of too much
