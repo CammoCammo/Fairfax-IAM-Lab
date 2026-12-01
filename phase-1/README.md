@@ -34,7 +34,7 @@ Build an Active Directory lab to learn about how it is set up and how security i
 ![CLIENT01 joined to the domain](screenshots/client01.png)
 
 ## Design decisions
-The main OUs consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
+The main Organizational Unit's (OUs) consist of Computers, Disabled Users, Groups, and Users. Separated Users and Computers because Group Policy Objects have different settings for user and computer configurations, so we want to prevent a messy set of configurations and possible problems arising from it. 
 
 Access works through the AGDLP model ( Accounts -> Global Groups -> Domain Local Groups -> Permissions), which is a Microsoft best practice for managing permissions in an Active Directory. By adhering to the principle of least privilege, we want to avoid assigning permissions directly to an Account. Global groups are groups that are  usually organized based on job role or department, we place our Accounts into these Global Groups. Domain Local Groups are made for specific resources and manages different access levels, we then nest Global Groups inside of Domain Local Groups. Permissions are the actual access rights(read, view folder content, read and execute, write, modify, and full control) that we assign to Domain Local Groups on resources like file shares.
 
@@ -88,7 +88,7 @@ Leaver:<br>
 
 
 ## Testing and results
-Was able to successfully apply domain local group permissions to a shared folder and separated haze(different department) from accessing the folder while abrams(in Finance) can access it.
+Was able to successfully apply domain local group permissions to a shared folder and separated `haze`(different department) from accessing the folder while `abrams`(in Finance) can access it.
 
 ![haze is denied access to the share](screenshots/haze.png)
 ![abrams opens the share](screenshots/abrams.png)
@@ -99,11 +99,11 @@ The joiner script created 13 accounts and skipped 2 accounts(made prior to the s
 ![Script log](screenshots/joiner-log.png)
 
 
-The mover script moved yamato from HR to Finance, and bebop from Sales to IT.
+The mover script moved `yamato` from HR to Finance, and `bebop` from Sales to IT.
 
 ![Script log](screenshots/mover-log.png)
 
-The leaver script disabled shiv and mo.krill, removed from their groups, and moved them to Disabled Users.
+The leaver script disabled `shiv` and `mo.krill`, removed from their groups, and moved them to Disabled Users.
 
 ![Script log](screenshots/leaver-log.png)
 
@@ -115,21 +115,21 @@ Successful application of Group Policies.
 ## Problems and troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-| New-ADUser failed with: The password does not meet the length, complexity, or history requirement of the domain. Rerunning it gave: The specified account already exists. | The temporary password was too weak. AD creates the account first and then fails while setting the password, so a disabled account with no password was left behind. | Reset the password with Set-ADAccountPassword -Reset using a strong password, then Set-ADUser -ChangePasswordAtLogon $true (the reset clears that flag), then Enable-ADAccount. The joiner script must check whether an account exists before creating it. |
+| New-ADUser failed with: The password does not meet the length, complexity, or history requirement of the domain. Rerunning it gave: The specified account already exists. | The temporary password was too weak. An Active Directory creates the account first and then fails while setting the password, so a disabled account with no password was left behind. | Reset the password with Set-ADAccountPassword -Reset using a strong password, then Set-ADUser -ChangePasswordAtLogon $true (the reset clears that flag), then Enable-ADAccount. The joiner script must check whether an account exists before creating it. |
 | Enable-ADAccount failed with the same password complexity error. | An account cannot be enabled until it has a valid password. A side effect from the first error. | Fixed the password first, then enabled the account. |
-| New-ADUser failed for seven(a user): The password does not meet the length, complexity, or history requirement of the domain. The 12 accounts before it were created. | The lab password contained the user's name "Seven". -WhatIf does not test passwords, so the dry run passed. | Chose a new lab password containing none of the usernames or first names, restored the snapshot, and reran. 13 accounts were created. |
+| New-ADUser failed for the account `seven`: The password does not meet the length, complexity, or history requirement of the domain. The 12 accounts before it were created. | The lab password contained the user's name `Seven`. -WhatIf does not test passwords, so the dry run passed. | Chose a new lab password containing none of the usernames or first names, restored the snapshot, and reran. 13 accounts were created. |
 | The log said created and added to for every row, even when Add-ADGroupMember failed. | No error handling. Most Active Directory errors do not stop a script on their own.| Put the commands in try and catch with -ErrorAction Stop. A failed row now logs Failed for, the username, and the error text. Checked in a dry run. |
-| haze was in no department group and the script skipped her. | She was created by hand before the script, and the script skips existing accounts. | Added her to GG-Sales manually. The script does not repair existing accounts, so access stays a person's decision. |
+| `haze` was in no department group and the script skipped her. | She was created by hand before the script, and the script skips existing accounts. | Added her to GG-Sales manually. The script does not repair existing accounts, so access stays a person's decision. |
 | Mover.ps1: the check for already in the department could never fire. | The new department was compared inside single quotes, so PowerShell compared against literal text. | Compared against $row.newdepartment with no quotes. Confirmed with mina, who was already in HR. |
 
 ## Security considerations
 When users move departments, the person leaves the old group and joins the new one, so no old access remains. For user accounts that will leave, it should be disabled first before being removed from its groups to prevent new sign-ins. A script that runs around edge cases needs proper guardrails to prevent it from changing anything outside the cases it was written for, because matters around access should be explicit.
 
 ## Lessons learned
-- -WhatIf never sends the change to the Domain Controller, the Domain controller is what actually compares the password with the password complexity policy. My script breaking midway is how I ended up with a half-made disabled account 
-- Scripts will skip existing accounts, so a half finished user account made prior to the script will not be fixed. So we have to check these states separately.
+- -WhatIf never sends the change to the Domain Controller the Domain controller is what actually compares the password with the password complexity policy. My script breaking midway is how I ended up with a half-made disabled account 
+- Scripts will skip existing accounts, so a manually made user account made prior to the script will not be fixed. So we have to check these states separately.
 - A log is only honest if the script stops on errors, so it never records a success that didn't happen
 - Single quotes keep text literal while double quotes expands variables
 - I ordered steps so that a failure leaves too little access to the account instead of too much
 
-Now we move on to Phase 2 - Microsoft Entra ID
+Next Up: Phase 2, Microsoft Entra ID
